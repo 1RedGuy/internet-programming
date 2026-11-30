@@ -1,0 +1,31 @@
+[package]
+name = "quiz-conquest"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+anyhow = "1"
+argon2 = "0.5"
+axum = "0.8"
+base64 = "0.22"
+clap = { version = "4", features = ["derive"] }
+email_address = "0.2"
+flate2 = "1.1.11"
+maud = "0.27"
+pbkdf2 = "0.12"
+rand = "0.8"
+rpassword = "7.5.5"
+rusqlite = { version = "0.37", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_urlencoded = "0.7"
+sha2 = "0.10"
+subtle = "2"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net"] }
+
+[dev-dependencies]
+tempfile = "3.27.0"
+
+[profile.dev]
+# Django password verification is expensive in an unoptimized debug build.
+opt-level = 1

@@ -1,48 +1,39 @@
 # Quiz Conquest
 
-Triviador style quiz game made with Django REST Framework and React.
+A Rust trivia game foundation with a server-rendered account UI, JSON authentication API, SQLite storage, and browser administration. The source project implements account management and game setup. Its gameplay features are available through the admin, including map initialization and manually starting and completing rounds.
 
-## Structure
+## Run locally
 
-- `backend/` - Django + Django REST Framework
-- `frontend/` - React + Vite
+Install a Rust toolchain and a C compiler for bundled SQLite. This project was tested with Rust 1.96. From the repository root:
 
-## Backend
-
-```bash
-cd backend
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-python manage.py migrate
-python manage.py runserver
+```sh
+cargo run --locked
 ```
 
-Load the question bank:
+Open [Quiz Conquest](http://127.0.0.1:8000). The server creates `quiz-conquest.sqlite3` on first run. Use the global `--db PATH` option to choose another file. To change the listening address, run `cargo run --locked -- serve --bind 127.0.0.1:8080`. Set `serve --secure-cookies` when serving through HTTPS.
 
-```bash
-python manage.py loaddata questions/question_bank.json
+Load the Bulgarian question bank into an empty database and create an administrator:
+
+```sh
+cargo run --locked -- seed-questions
+cargo run --locked -- create-admin --username admin --email admin@example.com --nickname Admin
 ```
 
-The fixture has 6 categories, 12 choice questions (with 4 answers each) and 12 numeric questions.
+The password prompt hides input on interactive terminals. The seed command loads 6 categories, 12 choice questions with 4 answers each, and 12 numeric questions. The fixture and territory definitions are in `data/`.
 
-Tests:
+## Administration
 
-```bash
-python manage.py test
-```
+Sign in with an administrator account and follow **Admin** to manage users, profiles, games, players, rounds, territories, capitals, and questions.
 
-## Frontend
+1. Add a game in **Games**. It starts in `waiting` with no territories.
+2. In **Players**, assign three existing users to the game using its ID. Each player needs a different color.
+3. Open the game and choose **Initialize game**, or select one or more games in **Games** and choose **Initialize selected games**.
 
-```bash
-cd frontend
-npm install
-npm run dev
-```
+Initialization checks the map, creates all 12 territories and their connections, then assigns three mutually nonadjacent capitals at health 3. The nine other territories are unowned. Territory scores start at zero. The game becomes active in the same transaction. Players can join or leave only while the game is waiting.
 
-The app runs on `http://localhost:5173`. Requests to `/api` are sent to the Django server through the Vite proxy, so Django has to be running too.
+An active game can have rounds of type `city_capture`, `battle`, `capital_attack`, or `bonus`. Start a pending round, then complete it by entering the winning player ID from the same game. The current round must be completed before you can add the next one. In the map admin, territory scores and capital health are editable.
 
-## Auth API
+## JSON authentication API
 
 | Method | Endpoint | Access |
 |---|---|---|
@@ -53,91 +44,24 @@ The app runs on `http://localhost:5173`. Requests to `/api` are sent to the Djan
 | GET | `/api/auth/me/` | Logged in |
 | PATCH | `/api/auth/me/` | Logged in |
 
-## Game map
+Registration takes `username`, `email`, `nickname`, `password`, and `password_confirm`. Login takes `username` and `password`. Both issue a session cookie. Send the `csrftoken` cookie value as `X-CSRFToken` on signed-in writes. Login and logout rotate that token. A profile patch can include `nickname` and `avatar_key` (`knight-1` through `knight-4`). API validation failures use the `{"errors": {...}}` response envelope.
 
-The project uses one map with 12 territories. It is defined in `backend/games/game_map.py`.
-Every game gets its own territory records with the same names and neighbors, so the owner,
-score and capitals are different for every game.
+## Import from Django
 
-```text
-Скали ----- Дунавия ----- Житно поле ---- Калиакра
-  |           |     \        |               |
-Средец ---- Левента ----- Мадара -------- Пеликания
-  |    \      |              |       /       |
-Пирина ---- Езера ------- Балкания ------ Царево
+Before seeding questions or creating users, import an existing copy of the old project's SQLite file:
+
+```sh
+cargo run --locked -- --db quiz-conquest.sqlite3 import-django /path/to/django/db.sqlite3
 ```
 
-| Territory | Slug | Neighbors |
-|---|---|---|
-| Скали | `skali` | Дунавия, Средец |
-| Дунавия | `dunaviya` | Скали, Житно поле, Левента, Мадара |
-| Житно поле | `zhitno-pole` | Дунавия, Калиакра, Мадара |
-| Калиакра | `kaliakra` | Житно поле, Пеликания |
-| Средец | `sredets` | Скали, Левента, Пирина, Езера |
-| Левента | `leventa` | Дунавия, Средец, Мадара, Езера |
-| Мадара | `madara` | Дунавия, Житно поле, Левента, Пеликания, Балкания |
-| Пеликания | `pelikania` | Калиакра, Мадара, Балкания, Царево |
-| Пирина | `pirina` | Средец, Езера |
-| Езера | `ezera` | Средец, Левента, Пирина, Балкания |
-| Балкания | `balkania` | Мадара, Пеликания, Езера, Царево |
-| Царево | `tsarevo` | Пеликания, Балкания |
+The importer reads the SQLite file without modifying it and retains project record IDs, accounts and profiles, game state, and questions. Django superusers marked as staff become administrators. Imported users sign in again. The Rust admin uses a single administrator role. Django groups and per-model permissions are omitted from the import. Passwords using the original project's default Django hasher are upgraded to Argon2id on successful login.
 
-Map rules (checked by `validate_map`):
+## Verify
 
-- between 9 and 21 territories, divisible by 3
-- neighbors are symmetric, without self references and duplicates
-- every territory has at least 2 neighbors
-- all territories are connected
-- there are at least 3 territories that are not neighbors of each other (for the capitals)
-
-Creating a `Game` does not create a map. The territories and the capitals are created
-when the game is initialized (see below).
-
-## Game initialization
-
-A game is started with `initialize_game` from `backend/games/services.py`. It is not called
-automatically when a game is created.
-
-From the Django admin: Games -> select the games -> action "Initialize selected games".
-
-From the shell:
-
-```bash
-python manage.py shell
+```sh
+cargo fmt --check
+cargo clippy --locked --all-targets -- -D warnings
+cargo test --locked
 ```
 
-```python
-from games.models import Game
-from games.services import initialize_game
-
-game = Game.objects.get(pk=1)
-initialize_game(game)
-```
-
-The game must be `waiting`, have exactly 3 players and no territories or capitals yet.
-Initialization:
-
-- creates the 12 territories of the map and their neighbors for this game
-- picks a random group of 3 territories that are not neighbors and gives one to every player as a capital (health 3)
-- the other 9 territories have no owner, all territory scores are 0
-- changes the game status to `active`
-- does not change player scores and does not create rounds
-
-Everything runs in one transaction (`transaction.atomic`), so if something fails nothing is saved.
-A second initialization of the same game is refused. Players can be added or removed only while
-the game is `waiting`.
-
-### Database and concurrency
-
-The game row is locked with `select_for_update()` while the game is initialized and while players
-join or leave, so two starts at the same time can't create two maps. There are also database
-constraints (unique territory slug per game, one capital per player) as a second protection.
-
-The project uses SQLite for development. SQLite does not support `select_for_update()` (Django ignores it),
-it locks the whole database instead. Because of that the database is configured with
-`"transaction_mode": "IMMEDIATE"`, so every transaction takes the write lock when it starts and two
-initializations of the same game run one after the other. With many users at the same time this
-can give "database is locked" errors, so for real use PostgreSQL is better.
-
-The test with two starts at the same time (`ConcurrentInitializationTests`) runs only on a database
-that supports `select_for_update()` (for example PostgreSQL). On SQLite it is skipped.
+The bundled common-password list comes from Django 5.2.19. Its license is in `data/DJANGO-LICENSE`.
