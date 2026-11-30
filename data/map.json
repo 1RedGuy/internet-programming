@@ -1,0 +1,114 @@
+[
+  {
+    "slug": "skali",
+    "name": "Скали",
+    "neighbors": [
+      "dunaviya",
+      "sredets"
+    ]
+  },
+  {
+    "slug": "dunaviya",
+    "name": "Дунавия",
+    "neighbors": [
+      "skali",
+      "zhitno-pole",
+      "leventa",
+      "madara"
+    ]
+  },
+  {
+    "slug": "zhitno-pole",
+    "name": "Житно поле",
+    "neighbors": [
+      "dunaviya",
+      "kaliakra",
+      "madara"
+    ]
+  },
+  {
+    "slug": "kaliakra",
+    "name": "Калиакра",
+    "neighbors": [
+      "zhitno-pole",
+      "pelikania"
+    ]
+  },
+  {
+    "slug": "sredets",
+    "name": "Средец",
+    "neighbors": [
+      "skali",
+      "leventa",
+      "pirina",
+      "ezera"
+    ]
+  },
+  {
+    "slug": "leventa",
+    "name": "Левента",
+    "neighbors": [
+      "dunaviya",
+      "sredets",
+      "madara",
+      "ezera"
+    ]
+  },
+  {
+    "slug": "madara",
+    "name": "Мадара",
+    "neighbors": [
+      "dunaviya",
+      "zhitno-pole",
+      "leventa",
+      "pelikania",
+      "balkania"
+    ]
+  },
+  {
+    "slug": "pelikania",
+    "name": "Пеликания",
+    "neighbors": [
+      "kaliakra",
+      "madara",
+      "balkania",
+      "tsarevo"
+    ]
+  },
+  {
+    "slug": "pirina",
+    "name": "Пирина",
+    "neighbors": [
+      "sredets",
+      "ezera"
+    ]
+  },
+  {
+    "slug": "ezera",
+    "name": "Езера",
+    "neighbors": [
+      "sredets",
+      "leventa",
+      "pirina",
+      "balkania"
+    ]
+  },
+  {
+    "slug": "balkania",
+    "name": "Балкания",
+    "neighbors": [
+      "madara",
+      "pelikania",
+      "ezera",
+      "tsarevo"
+    ]
+  },
+  {
+    "slug": "tsarevo",
+    "name": "Царево",
+    "neighbors": [
+      "pelikania",
+      "balkania"
+    ]
+  }
+]

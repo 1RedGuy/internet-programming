@@ -1,0 +1,257 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  background: #f2efe6;
+  color: #222;
+}
+
+button,
+.button {
+  font: inherit;
+  cursor: pointer;
+}
+
+input {
+  font: inherit;
+}
+.app {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.header h1 {
+  margin: 0;
+  color: #8b2e16;
+}
+
+.header nav {
+  display: flex;
+  gap: 8px;
+}
+
+button,
+.button {
+  padding: 8px 16px;
+  border: 1px solid #8b2e16;
+  border-radius: 6px;
+  background: #fff;
+  color: #8b2e16;
+}
+
+button[type='submit']:not(.logout),
+.header .button.active {
+  background: #8b2e16;
+  color: #fff;
+}
+
+.card {
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 24px;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.card h2 {
+  margin-top: 0;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+input {
+  padding: 8px;
+  border: 1px solid #bbb;
+  border-radius: 6px;
+}
+
+.error {
+  margin: -6px 0 12px;
+  color: #c0392b;
+  font-size: 14px;
+}
+
+.error p,
+.user-info p {
+  margin: 2px 0;
+}
+
+.success {
+  color: #2e7d32;
+}
+
+.loading {
+  text-align: center;
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.avatar-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 3px solid transparent;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.avatar.selected {
+  border-color: #222;
+}
+
+.knight-1 {
+  background: #c0392b;
+}
+
+.knight-2 {
+  background: #2e7d32;
+}
+
+.knight-3 {
+  background: #1565c0;
+}
+
+.knight-4 {
+  background: #e0a100;
+}
+
+@media (max-width: 500px) {
+  .app {
+    padding: 8px;
+  }
+
+  .card {
+    padding: 16px;
+  }
+}
+
+.button {
+  display: inline-block;
+  text-decoration: none;
+}
+
+.avatar-fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.avatar-fieldset legend {
+  margin-bottom: 12px;
+}
+
+.avatar-option {
+  position: relative;
+  cursor: pointer;
+}
+
+.avatar-option input {
+  position: absolute;
+  opacity: 0;
+}
+
+.avatar-option input:checked + .avatar {
+  border-color: #222;
+}
+
+.avatar-option input:focus-visible + .avatar {
+  outline: 2px solid #222;
+  outline-offset: 2px;
+}
+
+.admin {
+  background: #fff;
+  border-radius: 10px;
+  padding: 20px;
+}
+
+.admin nav,
+.admin-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.admin a {
+  color: #8b2e16;
+}
+
+.admin-search {
+  align-items: end;
+}
+
+.admin-search label {
+  margin: 0;
+}
+
+.admin-edit {
+  max-width: 420px;
+  margin-bottom: 16px;
+}
+
+.admin output {
+  font-weight: bold;
+}
+
+.admin select,
+.admin textarea {
+  font: inherit;
+  padding: 8px;
+  border: 1px solid #bbb;
+  border-radius: 6px;
+}
+
+.table-scroll {
+  overflow-x: auto;
+  margin-bottom: 12px;
+}
+
+.admin table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.admin th,
+.admin td {
+  text-align: left;
+  padding: 8px;
+  border-bottom: 1px solid #ddd;
+}
